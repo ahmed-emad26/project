@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>QR Generator Pro</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #589187, #000000);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #000000;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #2a5298;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #142a54;
+    }
+
+    canvas {
+      margin-top: 15px;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+  
+
+<div class="container">
+  <h2>QR Generator Pro</h2>
+
+  <input type="text" id="text" placeholder="Type the url or text">
+  
+ 
+
+  <button onclick="generateQR()"> create QR</button>
+  <button onclick="downloadQR()">Download QR</button>
+  
+  <select id="downloadType">
+  <option value="png">تحميل كصورة (PNG)</option>
+  <option value="pdf">تحميل(PDF)</option>
+  </select>
+  
+  <canvas id="qrcode"></canvas>
+</div>
+
+<script>
+let qrCanvas = document.getElementById("qrcode");
+
+function generateQR() {
+  const text = document.getElementById("text").value;
+
+ 
+
+  QRCode.toCanvas(qrCanvas, text, {
+    width: 200,
+    margin: 2
+  }, function (error) {
+    if (error) console.error(error);
+
+    
+    
+  });
+}
+
+function downloadQR() {
+  const canvas = document.getElementById("qrcode");
+
+  const ctx = canvas.getContext("2d");
+  const pixel = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const isEmpty = !pixel.some(channel => channel !== 0);
+
+  if (isEmpty) {
+    alert("اعمل QR الأول قبل التحميل");
+    return;
+  }
+
+  const type = document.getElementById("downloadType").value;
+
+  // 📷 تحميل كصورة
+  if (type === "png") {
+    const link = document.createElement("a");
+    link.download = "qr-code.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  // 📄 تحميل كـ PDF
+  else if (type === "pdf") {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF();
+
+    const imgData = canvas.toDataURL("image/png");
+
+    // توسيط الكود في الصفحة
+    pdf.addImage(imgData, "PNG", 55, 40, 100, 100);
+
+    // عنوان بسيط
+    pdf.setFontSize(16);
+    pdf.text("QR Code", 80, 20);
+
+    pdf.save("qr-code.pdf");
+  }
+}
+</script>
+
+</body>
+</html>
